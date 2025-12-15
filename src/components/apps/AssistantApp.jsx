@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Send, Loader, Mic, Volume2, Bot, User } from 'lucide-react';
 import { useWindowManager } from '../../context/WindowManagerContext';
 import useVoice from '../../hooks/useVoice';
+import { useAudio } from '../../hooks/useAudio';
 import { assist } from '../../utils/assistantBrain';
 
 const AssistantApp = () => {
@@ -17,6 +19,7 @@ const AssistantApp = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const { openWindow } = useWindowManager();
+  const { playSound } = useAudio();
 
   const handlers = useMemo(
     () => ({
@@ -57,6 +60,7 @@ const AssistantApp = () => {
     setIsLoading(true);
 
     const aiResponse = await assist({ text, handlers });
+    playSound('aiMessage');
     appendMessage({ ...aiResponse, timestamp: new Date() });
     setIsLoading(false);
   };
@@ -70,16 +74,21 @@ const AssistantApp = () => {
   const bubbles = messages.map((message) => {
     const isUser = message.sender === 'user';
     return (
-      <div
+      <motion.div
         key={message.id}
         className={`flex ${isUser ? 'justify-start' : 'justify-end'}`}
+        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.3, ease: 'easeOut' }}
       >
-        <div
+        <motion.div
           className={`relative max-w-2xl px-4 py-3 rounded-2xl border transition-all duration-300 ${
             isUser
               ? 'bg-gradient-to-r from-cyan-500/20 via-cyan-500/10 to-transparent border-cyan-400/40 text-cyan-50'
               : 'bg-gradient-to-l from-slate-800/80 via-slate-900/70 to-slate-950/80 border-cyan-500/20 text-cyan-100'
           }`}
+          whileHover={{ scale: 1.02 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
         >
           <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-cyan-300/60 mb-1">
             {isUser ? <User size={14} /> : <Bot size={14} />}
@@ -93,8 +102,8 @@ const AssistantApp = () => {
               isUser ? 'bg-cyan-500/40 -left-6 -bottom-4' : 'bg-blue-500/30 -right-6 -top-4'
             }`}
           ></div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     );
   });
 
@@ -129,13 +138,15 @@ const AssistantApp = () => {
       <div className="space-y-3 pt-4 border-t border-cyan-400/20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {['Open notes', 'Open tasks', 'Show time', 'Summarize this'].map((prompt, idx) => (
-            <button
+            <motion.button
               key={idx}
               onClick={() => processInput(prompt)}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
               className="text-left px-3 py-2 rounded-lg bg-slate-800/50 border border-cyan-400/20 text-cyan-300/70 hover:text-cyan-100 hover:border-cyan-400/60 text-sm transition-all duration-300"
             >
               {prompt}
-            </button>
+            </motion.button>
           ))}
         </div>
 
@@ -164,13 +175,15 @@ const AssistantApp = () => {
               placeholder="Type your message... (Enter to send)"
               className="flex-1 bg-transparent outline-none text-cyan-100 placeholder-cyan-300/40"
             />
-            <button
+            <motion.button
               onClick={handleSubmit}
               disabled={!input.trim() || isLoading}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
               className="px-4 py-2 bg-gradient-to-r from-cyan-400 to-blue-600 text-slate-950 font-semibold rounded-lg hover:shadow-lg hover:shadow-cyan-500/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 flex items-center gap-2"
             >
               <Send size={18} />
-            </button>
+            </motion.button>
           </div>
         </div>
       </div>

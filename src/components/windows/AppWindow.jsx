@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { X, Minus, Maximize2 } from 'lucide-react';
+import { useAudio } from '../../hooks/useAudio';
 
 const AppWindow = ({
   id,
@@ -19,6 +20,25 @@ const AppWindow = ({
 }) => {
   const [position, setPosition] = useState({ x, y });
   const [size, setSize] = useState({ width, height });
+  const [isClosing, setIsClosing] = useState(false);
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [rotationX, setRotationX] = useState(0);
+  const [rotationY, setRotationY] = useState(0);
+  const { playSound } = useAudio();
+
+  useEffect(() => {
+    // Play sound when window opens
+    playSound('windowOpen');
+  }, [playSound]);
+
+  // Track mouse position for 3D perspective effect
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
 
   useEffect(() => setPosition({ x, y }), [x, y]);
   useEffect(() => setSize({ width, height }), [width, height]);
@@ -75,16 +95,39 @@ const AppWindow = ({
       drag
       dragMomentum={false}
       onPointerDown={() => onFocus?.(id)}
+      onPointerEnter={() => {
+        // Calculate 3D rotation based on mouse position
+        if (mousePosition.x > 0) {
+          const offsetX = (mousePosition.x - (position.x + size.width / 2)) * 0.01;
+          const offsetY = (mousePosition.y - (position.y + size.height / 2)) * 0.01;
+          setRotationY(Math.min(Math.max(offsetX, -5), 5));
+          setRotationX(Math.min(Math.max(-offsetY, -5), 5));
+        }
+      }}
+      onPointerLeave={() => {
+        setRotationX(0);
+        setRotationY(0);
+      }}
       onDragEnd={handleDragEnd}
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
+      initial={{ opacity: 0, scale: 0.95, y: -20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.9, y: 10 }}
+      transition={{ 
+        type: 'spring',
+        stiffness: 300,
+        damping: 25,
+        duration: 0.3
+      }}
       style={{
         width: size.width,
         height: size.height,
         x: position.x,
         y: position.y,
         zIndex,
+        transformStyle: 'preserve-3d',
+        perspective: '1000px',
+        rotateX: rotationX,
+        rotateY: rotationY,
       }}
       className="absolute flex flex-col rounded-2xl overflow-hidden border border-cyan-500/20 bg-slate-900/70 backdrop-blur-xl shadow-2xl shadow-cyan-900/30"
     >
@@ -110,7 +153,11 @@ const AppWindow = ({
             <Maximize2 size={16} className="text-cyan-400" />
           </button>
           <button
-            onClick={() => onClose?.(id)}
+            onClick={() => {
+              playSound('windowClose');
+              setIsClosing(true);
+              setTimeout(() => onClose?.(id), 150);
+            }}
             className="p-2 rounded-lg hover:bg-red-900/60 transition-colors"
             aria-label="Close"
           >

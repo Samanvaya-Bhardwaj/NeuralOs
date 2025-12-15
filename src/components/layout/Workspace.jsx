@@ -1,10 +1,12 @@
 import React, { useMemo } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import AppWindow from '../windows/AppWindow';
 import HomeApp from '../apps/HomeApp';
 import TasksApp from '../apps/TasksApp';
 import NotesApp from '../apps/NotesApp';
 import AssistantApp from '../apps/AssistantApp';
 import SettingsApp from '../apps/SettingsApp';
+import AnimatedBackground3D from '../effects/AnimatedBackground3D';
 import { useWindowManager } from '../../context/WindowManagerContext';
 
 const Workspace = () => {
@@ -23,6 +25,10 @@ const Workspace = () => {
 
   return (
     <div className="fixed left-24 top-20 right-0 bottom-0 p-8 overflow-hidden">
+      {/* 3D Animated Background */}
+      <AnimatedBackground3D />
+
+      {/* Legacy grid background */}
       <div className="fixed inset-0 pointer-events-none opacity-5">
         <div
           className="w-full h-full"
@@ -43,25 +49,27 @@ const Workspace = () => {
       </div>
 
       <div className="relative z-10 h-full">
-        {activeWindows.map((win) => (
-          <AppWindow
-            key={win.id}
-            id={win.id}
-            title={win.title}
-            icon={win.icon}
-            width={win.width}
-            height={win.height}
-            x={win.x}
-            y={win.y}
-            zIndex={win.zIndex}
-            onClose={() => closeWindow(win.id)}
-            onMinimize={() => toggleMinimize(win.id)}
-            onFocus={() => focusWindow(win.id)}
-            onUpdate={(payload) => updateWindow(win.id, payload)}
-          >
-            {renderApp[win.appId] || <HomeApp />}
-          </AppWindow>
-        ))}
+        <AnimatePresence>
+          {activeWindows.map((win) => (
+            <AppWindow
+              key={win.id}
+              id={win.id}
+              title={win.title}
+              icon={win.icon}
+              width={win.width}
+              height={win.height}
+              x={win.x}
+              y={win.y}
+              zIndex={win.zIndex}
+              onClose={() => closeWindow(win.id)}
+              onMinimize={() => toggleMinimize(win.id)}
+              onFocus={() => focusWindow(win.id)}
+              onUpdate={(payload) => updateWindow(win.id, payload)}
+            >
+              {renderApp[win.appId] || <HomeApp />}
+            </AppWindow>
+          ))}
+        </AnimatePresence>
 
         {minimized.length > 0 && (
           <div className="absolute bottom-3 left-0 right-0 flex gap-3 items-center px-4">

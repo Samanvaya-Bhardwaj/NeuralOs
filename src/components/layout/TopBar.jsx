@@ -1,11 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Bell, Mic, Volume2, FileText, CheckSquare, Sparkles, Home as HomeIcon } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Bell, Mic, Volume2, FileText, CheckSquare, Sparkles, Home as HomeIcon, LogOut } from 'lucide-react';
 import { useWindowManager } from '../../context/WindowManagerContext';
+import { useAuth } from '../../context/AuthContext';
 import useVoice from '../../hooks/useVoice';
+import { useAudio } from '../../hooks/useAudio';
 
 const TopBar = () => {
   const [time, setTime] = useState(new Date());
+  const [hasNotification, setHasNotification] = useState(false);
   const { openWindow } = useWindowManager();
+  const { logout, user } = useAuth();
+  const { playSound } = useAudio();
 
   const handleVoiceCommand = useCallback(
     (text) => {
@@ -21,7 +27,10 @@ const TopBar = () => {
         },
         {
           match: ['open assistant', 'summarize this', 'assistant', 'ai'],
-          action: () => openWindow('assistant', { title: 'Assistant', icon: Sparkles, width: 880, height: 560 }),
+          action: () => {
+            playSound('aiMessage');
+            openWindow('assistant', { title: 'Assistant', icon: Sparkles, width: 880, height: 560 });
+          },
         },
         {
           match: ['create a new window', 'open home', 'home'],
@@ -36,7 +45,7 @@ const TopBar = () => {
         }
       }
     },
-    [openWindow]
+    [openWindow, playSound]
   );
 
   const { isListening, transcript, error, startListening, stopListening } = useVoice(handleVoiceCommand);
@@ -100,15 +109,37 @@ const TopBar = () => {
 
       {/* Right Section - Controls */}
       <div className="flex items-center gap-4">
+        {/* User Info */}
+        <div className="hidden md:flex flex-col text-right pr-4 border-r border-cyan-400/20">
+          <span className="text-xs uppercase tracking-widest text-cyan-300/60">User</span>
+          <span className="text-sm text-cyan-200">{user?.name || user?.email}</span>
+        </div>
+
         {/* Notifications */}
-        <button className="relative p-2.5 rounded-xl bg-slate-800/30 hover:bg-slate-700/50 border border-cyan-400/20 hover:border-cyan-400/50 transition-all duration-300 group">
+        <motion.button 
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => {
+            setHasNotification(false);
+            playSound('notification');
+          }}
+          className="relative p-2.5 rounded-xl bg-slate-800/30 hover:bg-slate-700/50 border border-cyan-400/20 hover:border-cyan-400/50 transition-all duration-300 group"
+        >
           <Bell size={20} className="text-cyan-400" />
-          <div className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse"></div>
+          {hasNotification && (
+            <motion.div 
+              className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full"
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ duration: 0.5, repeat: Infinity }}
+            ></motion.div>
+          )}
           <div className="absolute inset-0 bg-cyan-400/10 rounded-xl opacity-0 group-hover:opacity-100 blur-lg transition-opacity duration-300 -z-10"></div>
-        </button>
+        </motion.button>
 
         {/* Mic Button */}
-        <button
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
           onClick={() => (isListening ? stopListening() : startListening())}
           className={`relative p-2.5 rounded-xl border transition-all duration-300 group ${
             isListening
@@ -123,11 +154,19 @@ const TopBar = () => {
           )}
           {isListening && (
             <>
-              <div className="absolute inset-0 bg-cyan-400/15 rounded-xl animate-pulse -z-10"></div>
-              <span className="absolute -top-2 -right-2 w-3 h-3 rounded-full bg-cyan-400 animate-ping"></span>
+              <motion.div 
+                className="absolute inset-0 bg-cyan-400/15 rounded-xl -z-10"
+                animate={{ opacity: [0.3, 0.7, 0.3] }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+              ></motion.div>
+              <motion.span 
+                className="absolute -top-2 -right-2 w-3 h-3 rounded-full bg-cyan-400"
+                animate={{ scale: [1, 1.5, 1], opacity: [1, 0, 1] }}
+                transition={{ duration: 1, repeat: Infinity }}
+              ></motion.span>
             </>
           )}
-        </button>
+        </motion.button>
 
         {/* Voice Status */}
         <div className="hidden md:flex flex-col text-right">
@@ -137,6 +176,17 @@ const TopBar = () => {
           </span>
           {error && <span className="text-xs text-rose-300">{error}</span>}
         </div>
+
+        {/* Logout Button */}
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={logout}
+          className="p-2.5 rounded-xl bg-slate-800/30 hover:bg-red-900/30 border border-cyan-400/20 hover:border-red-500/50 transition-all duration-300 group"
+          title="Logout"
+        >
+          <LogOut size={20} className="text-cyan-400 group-hover:text-red-400 transition-colors" />
+        </motion.button>
       </div>
     </div>
   );
