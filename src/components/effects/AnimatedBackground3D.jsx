@@ -110,7 +110,7 @@ const AnimatedBackground3D = () => {
       ].map((item, idx) => (
         <motion.div
           key={`orb-${idx}`}
-          className={`absolute w-80 h-80 rounded-full blur-3xl opacity-30`}
+          className={`absolute w-80 h-80 rounded-full blur-3xl opacity-30 ${idx === 0 ? 'top-20 left-1/3 bg-cyan-500' : idx === 1 ? 'top-1/2 right-1/4 bg-purple-500' : 'bottom-20 right-1/3 bg-blue-500'}`}
           style={{
             backgroundColor: `var(--color-${item.color})`,
             transformStyle: 'preserve-3d',
@@ -135,7 +135,6 @@ const AnimatedBackground3D = () => {
             ease: 'easeInOut',
             delay: item.delay,
           }}
-          className={`absolute ${idx === 0 ? 'top-20 left-1/3 bg-cyan-500' : idx === 1 ? 'top-1/2 right-1/4 bg-purple-500' : 'bottom-20 right-1/3 bg-blue-500'}`}
         />
       ))}
     </div>

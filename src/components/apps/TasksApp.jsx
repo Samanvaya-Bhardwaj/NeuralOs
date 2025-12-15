@@ -12,12 +12,6 @@ const columns = [
   { id: 'done', title: 'Done' },
 ];
 
-const priorityChip = {
-  high: 'bg-red-500/10 border-red-400/40 text-red-200',
-  medium: 'bg-amber-500/10 border-amber-400/40 text-amber-200',
-  low: 'bg-emerald-500/10 border-emerald-400/40 text-emerald-200',
-};
-
 const TasksApp = () => {
   const { tasks, grouped, addTask, addTasksFromText, updateTask, updateTaskStatus, deleteTask } = useTasks();
   const [view, setView] = useState('kanban');
@@ -225,6 +219,8 @@ const TasksApp = () => {
             style={{
               transformStyle: 'preserve-3d',
             }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
             whileHover={{
               scale: 1.05,
               rotateY: 10,
@@ -234,12 +230,10 @@ const TasksApp = () => {
               type: 'spring',
               stiffness: 300,
               damping: 20,
+              delay: idx * 0.1,
             }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.1 }}
           >
-            <div className="text-lg font-semibold text-${stat.color}-200 flex items-center gap-2">
+            <div className={`text-lg font-semibold text-${stat.color}-200 flex items-center gap-2`}>
               <span>{stat.icon}</span>
               {stat.value}
             </div>

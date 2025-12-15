@@ -20,7 +20,6 @@ const AppWindow = ({
 }) => {
   const [position, setPosition] = useState({ x, y });
   const [size, setSize] = useState({ width, height });
-  const [isClosing, setIsClosing] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [rotationX, setRotationX] = useState(0);
   const [rotationY, setRotationY] = useState(0);
@@ -155,7 +154,6 @@ const AppWindow = ({
           <button
             onClick={() => {
               playSound('windowClose');
-              setIsClosing(true);
               setTimeout(() => onClose?.(id), 150);
             }}
             className="p-2 rounded-lg hover:bg-red-900/60 transition-colors"
