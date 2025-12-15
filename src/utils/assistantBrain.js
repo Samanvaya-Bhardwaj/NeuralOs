@@ -67,17 +67,20 @@ export const assist = async ({ text, handlers }) => {
       break;
   }
 
-  // Fallback to LLM (placeholder endpoint)
+  // Fallback to LLM backend
   try {
-    const res = await fetch('/api/ai', {
+    const backendUrl = process.env.REACT_APP_BACKEND_URL || 'http://localhost:5000';
+    const res = await fetch(`${backendUrl}/api/ai`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt: text }),
     });
-    if (!res.ok) throw new Error('AI request failed');
+    if (!res.ok) throw new Error(`AI request failed with status ${res.status}`);
     const data = await res.json();
+    if (data.success === false) throw new Error(data.error || 'Unknown error');
     return { sender: 'bot', text: data?.reply || 'Here is the response.' };
   } catch (err) {
+    console.error('Assistant error:', err);
     return { sender: 'bot', text: `I had trouble processing that: ${err.message}` };
   }
 };
